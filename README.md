@@ -66,10 +66,37 @@ Zorvyn_assignment/
 └── README.md
 ```
 
+## Getting Started
+
+### 1. Clone & Install
+
+```bash
+git clone https://github.com/mrstrange1708/Zorvyn_assignment.git
+cd Zorvyn_assignment/server
+npm install
+```
+
+### 2. Configure Environment
+
+Create a `.env` file in the `server` directory:
+
+```env
+PORT=3000
+DATABASE_URL="your-neon-postgres-url"
+JWT_ACCESS_SECRET="your-access-secret"
+JWT_REFRESH_SECRET="your-refresh-secret"
+```
+
+### 3. Initialize Database
+
+```bash
+npx prisma generate
+npx prisma db push
 npm run db:seed        # Seed with sample data
 ```
 
 ### 4. Start the server
+
 ```bash
 npm run dev            # Development with hot-reload
 # or
@@ -114,6 +141,8 @@ Server runs at `http://localhost:3000`
 | GET | `/category-breakdown` | Category-wise totals |
 | GET | `/monthly-trends` | Monthly income/expense trends |
 | GET | `/recent-activity` | Last N transactions |
+
+**Isolation:** All dashboard analytics are automatically filtered to show **only** the authenticated user's data (Self-Service Dashboard).
 
 ## Roles & Permissions
 
@@ -170,10 +199,11 @@ docker run -p 3000:3000 --env-file .env finance-api
 1. **New users register as VIEWER** — Only admins can promote users to ANALYST or ADMIN
 2. **Soft deletes** — Records and users are never physically deleted; `deletedAt` is set
 3. **Categories are lowercase** — Normalized on creation for consistent filtering
-4. **Dashboard is open to all roles** — Even viewers can see aggregate summaries
+4. **Data Isolation** — Dashboard analytics are filtered per user for privacy and test stability
 5. **Rate limiting disabled in test** — To avoid test flakiness
 6. **Stateless JWT** — No token blacklisting; tokens expire naturally
 7. **Refresh token in httpOnly cookie** — For security; also accepts body for API clients
+8. **Protected Seed Data** — Test cleanup logic only deletes `@test.com` users, preserving the seeded demo data.
 
 ## License
 
