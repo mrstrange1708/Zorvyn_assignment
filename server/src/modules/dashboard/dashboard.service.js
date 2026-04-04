@@ -1,19 +1,19 @@
 const prisma = require('../../config/database');
 
 class DashboardService {
-  async getSummary() {
+  async getSummary(createdBy) {
     const [incomeResult, expenseResult, recordCount] = await Promise.all([
       prisma.financialRecord.aggregate({
-        where: { type: 'INCOME', deletedAt: null },
+        where: { createdBy, type: 'INCOME', deletedAt: null },
         _sum: { amount: true },
         _count: true,
       }),
       prisma.financialRecord.aggregate({
-        where: { type: 'EXPENSE', deletedAt: null },
+        where: { createdBy, type: 'EXPENSE', deletedAt: null },
         _sum: { amount: true },
         _count: true,
       }),
-      prisma.financialRecord.count({ where: { deletedAt: null } }),
+      prisma.financialRecord.count({ where: { createdBy, deletedAt: null } }),
     ]);
 
     const totalIncome = Number(incomeResult._sum.amount || 0);
@@ -29,10 +29,10 @@ class DashboardService {
     };
   }
 
-  async getCategoryBreakdown() {
+  async getCategoryBreakdown(createdBy) {
     const breakdown = await prisma.financialRecord.groupBy({
       by: ['category', 'type'],
-      where: { deletedAt: null },
+      where: { createdBy, deletedAt: null },
       _sum: { amount: true },
       _count: true,
       orderBy: { _sum: { amount: 'desc' } },
@@ -63,7 +63,7 @@ class DashboardService {
     return Object.values(categories).sort((a, b) => b.count - a.count);
   }
 
-  async getMonthlyTrends(months = 12) {
+  async getMonthlyTrends(createdBy, months = 12) {
     const startDate = new Date();
     startDate.setMonth(startDate.getMonth() - months);
     startDate.setDate(1);
@@ -71,6 +71,7 @@ class DashboardService {
 
     const records = await prisma.financialRecord.findMany({
       where: {
+        createdBy,
         deletedAt: null,
         date: { gte: startDate },
       },
@@ -100,9 +101,9 @@ class DashboardService {
     return Object.values(trends).sort((a, b) => a.month.localeCompare(b.month));
   }
 
-  async getRecentActivity(limit = 10) {
+  async getRecentActivity(createdBy, limit = 10) {
     const records = await prisma.financialRecord.findMany({
-      where: { deletedAt: null },
+      where: { createdBy, deletedAt: null },
       include: {
         user: { select: { id: true, name: true, email: true } },
       },
