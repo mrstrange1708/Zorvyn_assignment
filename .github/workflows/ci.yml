@@ -71,6 +71,7 @@ jobs:
   # ─── Job 3: Integration Tests ────────────────────────────────
   test-integration:
     name: Integration Tests
+    needs: [test-unit] # Wait for unit tests to finish
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -105,6 +106,7 @@ jobs:
   # ─── Job 4: E2E Tests ────────────────────────────────────────
   test-e2e:
     name: E2E Tests
+    needs: [test-integration] # Wait for integration tests to finish
     runs-on: ubuntu-latest
     defaults:
       run:
