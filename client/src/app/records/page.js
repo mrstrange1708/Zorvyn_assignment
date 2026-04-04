@@ -19,9 +19,13 @@ export default function Records() {
   const fetchRecords = async () => {
     try {
       setLoading(true);
-      const query = filter !== 'ALL' ? { type: filter } : {};
-      const res = await recordsApi.getRecords(query);
-      setRecords(res.data || []);
+      const params = {
+        ...(filter !== 'ALL' && { type: filter }),
+        ...(searchQuery && { search: searchQuery }),
+      };
+      const res = await recordsApi.getRecords(params);
+      // Backend paginated response is { success, message, data: { records, meta } }
+      setRecords(res.data?.records || []);
     } catch (error) {
       console.error('Failed to fetch records', error);
     } finally {
@@ -30,12 +34,14 @@ export default function Records() {
   };
 
   useEffect(() => {
-    fetchRecords();
-  }, [filter]);
+    const timer = setTimeout(() => {
+      fetchRecords();
+    }, 300); // 300ms debounce
+    return () => clearTimeout(timer);
+  }, [filter, searchQuery]);
 
-  const filteredRecords = records.filter(record => 
-    record.category?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Records are now filtered server-side for better performance
+  const filteredRecords = records;
 
   return (
     <DashboardLayout>
@@ -90,7 +96,11 @@ export default function Records() {
               className="bg-transparent border-none outline-none text-sm text-foreground w-full"
             />
           </div>
-          <button className="p-2 bg-surface border border-border rounded-lg text-muted hover:text-foreground hover:border-neon-green/50 transition-all">
+          <button 
+            onClick={() => { setFilter('ALL'); setSearchQuery(''); }}
+            title="Reset Filters"
+            className="p-2 bg-surface border border-border rounded-lg text-muted hover:text-foreground hover:border-neon-green/50 transition-all"
+          >
             <Filter className="w-4 h-4" />
           </button>
         </div>
@@ -131,7 +141,7 @@ export default function Records() {
                       className="border-b border-border/50 hover:bg-surface-hover/50 transition-colors group"
                     >
                       <td className="p-4 text-sm text-muted">
-                        {new Date(record.createdAt).toLocaleDateString()}
+                        {new Date(record.date).toLocaleDateString()}
                       </td>
                       <td className="p-4 font-medium text-foreground">
                         {record.category}

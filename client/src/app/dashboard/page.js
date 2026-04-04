@@ -33,7 +33,8 @@ export default function Dashboard() {
           recordsApi.getRecords({ limit: 5 })
         ]);
         setSummary(summaryRes.data);
-        setRecentRecords(recordsRes.data || []);
+        // Backend now returns { data: { records, meta } }
+        setRecentRecords(recordsRes.data?.records || []);
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
       } finally {
@@ -117,7 +118,7 @@ export default function Dashboard() {
                       <div>
                         <p className="font-semibold text-foreground">{record.category}</p>
                         <p className="text-xs text-muted">
-                          {new Date(record.createdAt).toLocaleDateString()}
+                          {new Date(record.date).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
