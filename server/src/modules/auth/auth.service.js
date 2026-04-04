@@ -47,7 +47,11 @@ class AuthService {
 
     const tokens = this.generateTokens(user);
 
-    const { passwordHash, deletedAt, ...userWithoutSensitive } = user;
+    // Remove sensitive fields without triggering unused var warning
+    const userWithoutSensitive = { ...user };
+    delete userWithoutSensitive.passwordHash;
+    delete userWithoutSensitive.deletedAt;
+
     return { user: userWithoutSensitive, ...tokens };
   }
 

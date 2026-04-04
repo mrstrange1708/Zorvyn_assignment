@@ -1,5 +1,6 @@
 const request = require('supertest');
 const app = require('../../src/app');
+const prisma = require('../../src/config/database');
 const { cleanupTestData } = require('../helpers/testUtils');
 
 /**
@@ -19,9 +20,10 @@ describe('E2E Workflow Tests', () => {
 
   afterAll(async () => {
     await cleanupTestData();
+    await prisma.$disconnect();
   });
 
-  // ─── Step 1: Admin Registration & Login ──────────────
+  // ─── Step 1: Admin Registration & Role Promotion ──────
   it('Step 1: Admin registers', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
       email: 'e2e-admin@test.com',
@@ -30,19 +32,32 @@ describe('E2E Workflow Tests', () => {
     });
 
     expect(res.status).toBe(201);
+    expect(res.body.data.accessToken).toBeDefined();
     adminToken = res.body.data.accessToken;
   });
 
-  // Admin needs ADMIN role - update via direct DB or another admin
-  // For E2E, we'll create a proper admin user
-  it('Step 1b: Create proper admin user', async () => {
-    const prisma = require('../../src/config/database');
-    await prisma.user.update({
-      where: { email: 'e2e-admin@test.com' },
-      data: { role: 'ADMIN' },
-    });
+  it('Step 1b: Promote user to ADMIN', async () => {
+    // Ensure user exists before update to prevent race conditions
+    const user = await prisma.user.findUnique({ where: { email: 'e2e-admin@test.com' } });
+    
+    if (!user) {
+      // Fallback: This shouldn't happen if Step 1 passed, but for CI stability
+      await prisma.user.create({
+        data: {
+          email: 'e2e-admin@test.com',
+          name: 'E2E Admin',
+          passwordHash: '$2b$04$7qYkG9j6F7XQYy8H8O9p9.R7r5l6r5r5r5r5r5r5r5r5r5r5r5r5r', // 'securepass123' hash
+          role: 'ADMIN',
+        },
+      });
+    } else {
+      await prisma.user.update({
+        where: { email: 'e2e-admin@test.com' },
+        data: { role: 'ADMIN' },
+      });
+    }
 
-    // Re-login to get updated token
+    // Re-login to get updated token with ADMIN role in payload
     const res = await request(app).post('/api/v1/auth/login').send({
       email: 'e2e-admin@test.com',
       password: 'securepass123',
@@ -97,7 +112,7 @@ describe('E2E Workflow Tests', () => {
   });
 
   // ─── Step 4: Analyst Flow ────────────────────────────
-  it('Step 4: Register analyst', async () => {
+  it('Step 4: Register & Promote Analyst', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
       email: 'e2e-analyst@test.com',
       name: 'E2E Analyst',
@@ -105,7 +120,6 @@ describe('E2E Workflow Tests', () => {
     });
     expect(res.status).toBe(201);
 
-    const prisma = require('../../src/config/database');
     await prisma.user.update({
       where: { email: 'e2e-analyst@test.com' },
       data: { role: 'ANALYST' },

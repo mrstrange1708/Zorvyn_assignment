@@ -9,8 +9,8 @@ const authorize = (...allowedRoles) => {
     if (!allowedRoles.includes(req.user.role)) {
       return next(
         ApiError.forbidden(
-          `Role '${req.user.role}' is not authorized to perform this action`
-        )
+          `Role '${req.user.role}' is not authorized to perform this action`,
+        ),
       );
     }
 

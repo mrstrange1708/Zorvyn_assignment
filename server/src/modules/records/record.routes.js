@@ -19,7 +19,7 @@ router.get(
   '/',
   authorize(ROLES.ANALYST, ROLES.ADMIN),
   validate(listRecordsQuerySchema, 'query'),
-  recordController.listRecords
+  recordController.listRecords,
 );
 router.get('/:id', authorize(ROLES.ANALYST, ROLES.ADMIN), recordController.getRecordById);
 
@@ -28,13 +28,13 @@ router.post(
   '/',
   authorize(ROLES.ADMIN),
   validate(createRecordSchema),
-  recordController.createRecord
+  recordController.createRecord,
 );
 router.patch(
   '/:id',
   authorize(ROLES.ADMIN),
   validate(updateRecordSchema),
-  recordController.updateRecord
+  recordController.updateRecord,
 );
 router.delete('/:id', authorize(ROLES.ADMIN), recordController.deleteRecord);
 

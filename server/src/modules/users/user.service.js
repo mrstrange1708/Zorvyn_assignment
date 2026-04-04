@@ -57,7 +57,8 @@ class UserService {
       throw ApiError.notFound('User not found');
     }
 
-    const { deletedAt, ...userData } = user;
+    const userData = { ...user };
+    delete userData.deletedAt;
     return userData;
   }
 

@@ -23,7 +23,7 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "setupFilesAfterSetup": ["./tests/setup.js"],
+    "setupFilesAfterEnv": ["./tests/setup.js"],
     "testTimeout": 30000,
     "coveragePathIgnorePatterns": ["/node_modules/", "/tests/", "/prisma/"]
   },

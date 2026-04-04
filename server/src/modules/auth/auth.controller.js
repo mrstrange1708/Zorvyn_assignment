@@ -16,7 +16,7 @@ class AuthController {
       ApiResponse.created(
         res,
         { user: result.user, accessToken: result.accessToken },
-        'User registered successfully'
+        'User registered successfully',
       );
     } catch (error) {
       next(error);
@@ -37,7 +37,7 @@ class AuthController {
       ApiResponse.success(
         res,
         { user: result.user, accessToken: result.accessToken },
-        'Login successful'
+        'Login successful',
       );
     } catch (error) {
       next(error);
@@ -59,7 +59,7 @@ class AuthController {
       ApiResponse.success(
         res,
         { user: result.user, accessToken: result.accessToken },
-        'Token refreshed successfully'
+        'Token refreshed successfully',
       );
     } catch (error) {
       next(error);
