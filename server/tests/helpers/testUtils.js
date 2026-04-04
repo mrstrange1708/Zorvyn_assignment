@@ -29,14 +29,23 @@ function generateToken(user, type = 'access') {
 
 async function cleanupTestData() {
   try {
+    // Only delete users that follow the test-prefixed email pattern
+    const testUserEmails = { endsWith: '@test.com' };
+
     await prisma.$transaction([
-      prisma.financialRecord.deleteMany({}),
-      prisma.user.deleteMany({}),
+      // Delete records associated with test users
+      prisma.financialRecord.deleteMany({
+        where: { user: { email: testUserEmails } },
+      }),
+      // Delete test users
+      prisma.user.deleteMany({
+        where: { email: testUserEmails },
+      }),
     ]);
   } catch (error) {
     console.error('Error cleaning up test data:', error);
-    // Fallback: try raw query if transaction fails due to specific constraint quirks
-    await prisma.$executeRawUnsafe('TRUNCATE TABLE "financial_records", "users" CASCADE;');
+    // Note: We avoid TRUNCATE as it wipes everything. 
+    // We stay with targeted deleteMany for safety.
   }
 }
 
