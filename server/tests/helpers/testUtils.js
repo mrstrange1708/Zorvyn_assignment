@@ -28,8 +28,16 @@ function generateToken(user, type = 'access') {
 }
 
 async function cleanupTestData() {
-  await prisma.financialRecord.deleteMany({});
-  await prisma.user.deleteMany({});
+  try {
+    await prisma.$transaction([
+      prisma.financialRecord.deleteMany({}),
+      prisma.user.deleteMany({}),
+    ]);
+  } catch (error) {
+    console.error('Error cleaning up test data:', error);
+    // Fallback: try raw query if transaction fails due to specific constraint quirks
+    await prisma.$executeRawUnsafe('TRUNCATE TABLE "financial_records", "users" CASCADE;');
+  }
 }
 
 module.exports = {

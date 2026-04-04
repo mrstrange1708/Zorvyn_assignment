@@ -17,11 +17,11 @@ router.use(authenticate);
 // All roles can read
 router.get(
   '/',
-  authorize(ROLES.ADMIN, ROLES.ANALYST, ROLES.VIEWER),
+  authorize(ROLES.ADMIN, ROLES.ANALYST),
   validate(listRecordsQuerySchema, 'query'),
   recordController.listRecords,
 );
-router.get('/:id', authorize(ROLES.ADMIN, ROLES.ANALYST, ROLES.VIEWER), recordController.getRecordById);
+router.get('/:id', authorize(ROLES.ADMIN, ROLES.ANALYST), recordController.getRecordById);
 
 // Only Admin can create/update/delete
 router.post(
