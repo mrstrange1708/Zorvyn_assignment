@@ -66,28 +66,6 @@ Zorvyn_assignment/
 └── README.md
 ```
 
-## Quick Start
-
-### Prerequisites
-- Node.js 20+
-- npm
-
-### 1. Install dependencies
-```bash
-cd server
-npm install
-```
-
-### 2. Configure environment
-```bash
-cp .env.example .env
-# Edit .env with your values (Neon DB URL is pre-configured)
-```
-
-### 3. Setup database
-```bash
-npm run db:generate    # Generate Prisma client
-npm run db:push        # Push schema to Neon database
 npm run db:seed        # Seed with sample data
 ```
 
