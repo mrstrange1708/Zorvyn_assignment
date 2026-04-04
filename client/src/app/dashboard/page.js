@@ -33,7 +33,7 @@ export default function Dashboard() {
           recordsApi.getRecords({ limit: 5 })
         ]);
         setSummary(summaryRes.data);
-        setRecentRecords(recordsRes.data.records || []);
+        setRecentRecords(recordsRes.data || []);
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
       } finally {
@@ -65,7 +65,7 @@ export default function Dashboard() {
               </div>
               <p className="text-muted font-medium mb-2 relative z-10">Total Balance</p>
               <h3 className="text-3xl font-bold text-foreground relative z-10 neon-text-glow">
-                ${summary?.netBalance?.toFixed(2) || '0.00'}
+                ${Number(summary?.netBalance || 0).toFixed(2)}
               </h3>
             </motion.div>
 
@@ -75,7 +75,7 @@ export default function Dashboard() {
               </div>
               <p className="text-muted font-medium mb-2 relative z-10">Income</p>
               <h3 className="text-3xl font-bold text-emerald-green relative z-10">
-                +${summary?.totalIncome?.toFixed(2) || '0.00'}
+                +${Number(summary?.totalIncome || 0).toFixed(2)}
               </h3>
             </motion.div>
 
@@ -85,7 +85,7 @@ export default function Dashboard() {
               </div>
               <p className="text-muted font-medium mb-2 relative z-10">Expenses</p>
               <h3 className="text-3xl font-bold text-danger relative z-10">
-                -${summary?.totalExpense?.toFixed(2) || '0.00'}
+                -${Number(summary?.totalExpense || 0).toFixed(2)}
               </h3>
             </motion.div>
           </div>
@@ -123,7 +123,7 @@ export default function Dashboard() {
                     </div>
                     <div className="text-right">
                       <p className={`font-bold ${record.type === 'INCOME' ? 'text-emerald-green' : 'text-danger'}`}>
-                        {record.type === 'INCOME' ? '+' : '-'}${record.amount.toFixed(2)}
+                        {record.type === 'INCOME' ? '+' : '-'}${Number(record.amount || 0).toFixed(2)}
                       </p>
                     </div>
                   </motion.div>

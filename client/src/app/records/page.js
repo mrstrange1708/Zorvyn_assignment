@@ -5,42 +5,61 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Plus, Search, Filter } from 'lucide-react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { recordsApi } from '../../api/records.api';
+import { useAuthStore } from '../../store/authStore';
+import RecordModal from '../../components/RecordModal';
 
 export default function Records() {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const user = useAuthStore((state) => state.user);
+
+  const fetchRecords = async () => {
+    try {
+      setLoading(true);
+      const query = filter !== 'ALL' ? { type: filter } : {};
+      const res = await recordsApi.getRecords(query);
+      setRecords(res.data || []);
+    } catch (error) {
+      console.error('Failed to fetch records', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchRecords = async () => {
-      try {
-        const query = filter !== 'ALL' ? { type: filter } : {};
-        const res = await recordsApi.getRecords(query);
-        setRecords(res.data.records);
-      } catch (error) {
-        console.error('Failed to fetch records', error);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchRecords();
   }, [filter]);
 
+  const filteredRecords = records.filter(record => 
+    record.category?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <DashboardLayout>
+      <RecordModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSuccess={fetchRecords} 
+      />
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Transactions</h1>
           <p className="text-muted mt-1">View and manage your transaction history.</p>
         </div>
-        <motion.button 
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="bg-neon-green text-[#0B0D17] font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 hover:bg-[#10B981] transition-colors shadow-[0_4px_14px_0_rgba(0,255,136,0.39)]"
-        >
-          <Plus className="w-5 h-5" />
-          Add Record
-        </motion.button>
+        {user?.role !== 'VIEWER' && (
+          <motion.button 
+            onClick={() => setIsModalOpen(true)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="bg-neon-green text-[#0B0D17] font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 hover:bg-[#10B981] transition-colors shadow-[0_4px_14px_0_rgba(0,255,136,0.39)]"
+          >
+            <Plus className="w-5 h-5" />
+            Add Record
+          </motion.button>
+        )}
       </div>
 
       <div className="glass-panel p-4 mb-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
@@ -65,7 +84,9 @@ export default function Records() {
             <Search className="w-4 h-4 text-muted mr-2 my-auto" />
             <input 
               type="text" 
-              placeholder="Search records..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by category..." 
               className="bg-transparent border-none outline-none text-sm text-foreground w-full"
             />
           </div>
@@ -82,10 +103,10 @@ export default function Records() {
               <div key={n} className="h-16 bg-surface/50 animate-pulse rounded-xl" />
             ))}
           </div>
-        ) : records.length === 0 ? (
+        ) : filteredRecords.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-muted">
             <FileText className="w-16 h-16 mb-4 opacity-50" />
-            <p className="text-lg">No records found</p>
+            <p className="text-lg">No matching records found</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -100,7 +121,7 @@ export default function Records() {
               </thead>
               <tbody>
                 <AnimatePresence>
-                  {records.map((record, i) => (
+                  {filteredRecords.map((record, i) => (
                     <motion.tr 
                       key={record.id}
                       initial={{ opacity: 0, y: 10 }}
@@ -127,7 +148,7 @@ export default function Records() {
                       <td className={`p-4 text-right font-bold ${
                         record.type === 'INCOME' ? 'text-emerald-green' : 'text-danger'
                       }`}>
-                        {record.type === 'INCOME' ? '+' : '-'}${record.amount.toFixed(2)}
+                        {record.type === 'INCOME' ? '+' : '-'}${Number(record.amount || 0).toFixed(2)}
                       </td>
                     </motion.tr>
                   ))}

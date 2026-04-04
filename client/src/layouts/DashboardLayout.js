@@ -23,9 +23,9 @@ export default function DashboardLayout({ children }) {
   if (!mounted || !isAuthenticated) return null;
 
   return (
-    <div className="flex bg-background min-h-screen text-foreground overflow-hidden">
+    <div className="flex flex-col-reverse md:flex-row bg-background h-screen text-foreground overflow-hidden">
       <Sidebar />
-      <div className="flex-1 flex flex-col min-h-screen max-w-full relative">
+      <div className="flex-1 flex flex-col h-full max-w-full relative overflow-hidden">
         <TopNav />
         <AnimatePresence mode="wait">
           <motion.main 

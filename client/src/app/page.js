@@ -31,6 +31,25 @@ export default function AuthPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleQuickLogin = async (role) => {
+    setIsLogin(true);
+    const email = `${role.toLowerCase()}@finance.com`;
+    const password = 'password123';
+    
+    setFormData({ ...formData, email, password });
+    
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await authApi.login({ email, password });
+      login(data.data.user, data.data.accessToken, data.data.refreshToken);
+    } catch (err) {
+      setError(err.response?.data?.message || 'An error occurred. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -174,6 +193,15 @@ export default function AuthPage() {
             )}
           </motion.button>
         </form>
+
+        <div className="mt-6 border-t border-border/50 pt-5">
+          <p className="text-xs text-center text-muted mb-3 uppercase tracking-wider font-semibold">Quick Login Demo</p>
+          <div className="flex gap-2 justify-center">
+            <button type="button" onClick={() => handleQuickLogin('Admin')} disabled={loading} className="px-3 py-1.5 text-xs bg-surface border border-border rounded-lg hover:border-emerald-green hover:text-emerald-green transition-colors disabled:opacity-50">Admin</button>
+            <button type="button" onClick={() => handleQuickLogin('Analyst')} disabled={loading} className="px-3 py-1.5 text-xs bg-surface border border-border rounded-lg hover:border-blue-500 hover:text-blue-500 transition-colors disabled:opacity-50">Analyst</button>
+            <button type="button" onClick={() => handleQuickLogin('Viewer')} disabled={loading} className="px-3 py-1.5 text-xs bg-surface border border-border rounded-lg hover:border-purple-500 hover:text-purple-500 transition-colors disabled:opacity-50">Viewer</button>
+          </div>
+        </div>
 
         <div className="mt-8 text-center text-muted">
           <p className="text-sm">

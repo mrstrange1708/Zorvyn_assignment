@@ -17,14 +17,7 @@ export default function TopNav() {
         >
           <Menu className="w-6 h-6" />
         </button>
-        <div className="hidden md:flex items-center ml-6 bg-surface border border-border rounded-full px-4 py-2 w-64 focus-within:border-neon-green/50 focus-within:shadow-[0_0_10px_rgba(0,255,136,0.1)] transition-all">
-          <Search className="w-4 h-4 text-muted" />
-          <input 
-            type="text" 
-            placeholder="Search..." 
-            className="bg-transparent border-none outline-none ml-2 text-sm text-foreground w-full placeholder:text-muted"
-          />
-        </div>
+
       </div>
 
       <div className="flex items-center space-x-4">
@@ -34,11 +27,11 @@ export default function TopNav() {
         </button>
         <div className="flex items-center gap-3 border-l border-border pl-4">
           <div className="text-right hidden sm:block">
-            <p className="text-sm font-semibold text-foreground">{user?.firstName} {user?.lastName}</p>
+            <p className="text-sm font-semibold text-foreground">{user?.name}</p>
             <p className="text-xs text-muted capitalize">{user?.role || 'User'}</p>
           </div>
           <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-green to-neon-green flex items-center justify-center text-background font-bold uppercase ring-2 ring-background shadow-md">
-            {user?.firstName?.charAt(0) || 'U'}
+            {user?.name?.charAt(0) || 'U'}
           </div>
         </div>
       </div>

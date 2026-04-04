@@ -14,14 +14,14 @@ const router = Router();
 
 router.use(authenticate);
 
-// Analyst + Admin can read
+// All roles can read
 router.get(
   '/',
-  authorize(ROLES.ANALYST, ROLES.ADMIN),
+  authorize(ROLES.ADMIN, ROLES.ANALYST, ROLES.VIEWER),
   validate(listRecordsQuerySchema, 'query'),
   recordController.listRecords,
 );
-router.get('/:id', authorize(ROLES.ANALYST, ROLES.ADMIN), recordController.getRecordById);
+router.get('/:id', authorize(ROLES.ADMIN, ROLES.ANALYST, ROLES.VIEWER), recordController.getRecordById);
 
 // Only Admin can create/update/delete
 router.post(
